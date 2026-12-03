@@ -251,6 +251,64 @@ namespace BarrocIntensTLS.Data
 
                 db.SaveChanges();
             }
+
+            var coffeeMachine = db.Machines.FirstOrDefault(m =>
+                m.SerialNumber == "BR-2026-001");
+
+            if (coffeeMachine == null)
+            {
+                coffeeMachine = new Machine
+                {
+                    ProductId = machine.Id,
+                    ContractId = contract.Id,
+                    SerialNumber = "BR-2026-001",
+                    Status = "Actief"
+                };
+
+                db.Machines.Add(coffeeMachine);
+                db.SaveChanges();
+            }
+
+            var mechanic = db.Employees.FirstOrDefault(e =>
+                e.Email == "maintenance@barroc.test");
+
+            if (mechanic == null)
+                return;
+
+            var appointment = db.MaintenanceAppointments.FirstOrDefault(a =>
+                a.MachineId == coffeeMachine.Id &&
+                a.Notes == "Periodiek onderhoud");
+
+            if (appointment == null)
+            {
+                appointment = new MaintenanceAppointment
+                {
+                    MachineId = coffeeMachine.Id,
+                    EmployeeId = mechanic.Id,
+                    ScheduledDate = DateTime.Today.AddDays(7),
+                    Status = "Gepland",
+                    Notes = "Periodiek onderhoud"
+                };
+
+                db.MaintenanceAppointments.Add(appointment);
+                db.SaveChanges();
+            }
+
+            if (!db.WorkOrders.Any(w =>
+                w.AppointmentId == appointment.Id))
+            {
+                db.WorkOrders.Add(new WorkOrder
+                {
+                    AppointmentId = appointment.Id,
+                    MachineId = coffeeMachine.Id,
+                    EmployeeId = mechanic.Id,
+                    Description = "Koffiemachine reinigen en waterfilter controleren",
+                    Status = "Open",
+                    CreatedAt = DateTime.Now
+                });
+
+                db.SaveChanges();
+            }
         }
     }
 }
