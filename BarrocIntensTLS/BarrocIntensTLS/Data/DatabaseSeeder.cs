@@ -309,6 +309,96 @@ namespace BarrocIntensTLS.Data
 
                 db.SaveChanges();
             }
+
+            var finance = db.Employees.FirstOrDefault(e =>
+                e.Email == "finance@barroc.test");
+
+            if (finance == null)
+                return;
+
+            if (!db.CreditAssessments.Any(c => c.CustomerId == customer.Id))
+            {
+                db.CreditAssessments.Add(new CreditAssessment
+                {
+                    CustomerId = customer.Id,
+                    EmployeeId = finance.Id,
+                    Result = "Goedgekeurd",
+                    Notes = "Fictieve BKR-controle",
+                    AssessedAt = DateTime.Now
+                });
+
+                db.SaveChanges();
+            }
+
+            var buyer = db.Employees.FirstOrDefault(e =>
+                e.Email == "inkoop@barroc.test");
+
+            if (buyer == null)
+                return;
+
+            if (!db.StockMovements.Any())
+            {
+                db.StockMovements.AddRange(
+                    new StockMovement
+                    {
+                        ProductId = machine.Id,
+                        EmployeeId = buyer.Id,
+                        Quantity = 10,
+                        MovementType = "In",
+                        CreatedAt = DateTime.Now
+                    },
+                    new StockMovement
+                    {
+                        ProductId = beans.Id,
+                        EmployeeId = buyer.Id,
+                        Quantity = 100,
+                        MovementType = "In",
+                        CreatedAt = DateTime.Now
+                    }
+                );
+
+                db.SaveChanges();
+            }
+
+            var workOrder = db.WorkOrders.FirstOrDefault(w =>
+                w.AppointmentId == appointment.Id);
+
+            var filter = db.Products.FirstOrDefault(p =>
+                p.Name == "Waterfilter");
+
+            if (workOrder == null || filter == null)
+                return;
+
+            var purchaseRequest = db.PurchaseRequests.FirstOrDefault(p =>
+                p.WorkOrderId == workOrder.Id);
+
+            if (purchaseRequest == null)
+            {
+                purchaseRequest = new PurchaseRequest
+                {
+                    WorkOrderId = workOrder.Id,
+                    RequestedBy = mechanic.Id,
+                    Status = "In afwachting",
+                    RequestDate = DateTime.Now
+                };
+
+                db.PurchaseRequests.Add(purchaseRequest);
+                db.SaveChanges();
+            }
+
+            if (!db.PurchaseRequestItems.Any(p =>
+                p.RequestId == purchaseRequest.Id &&
+                p.ProductId == filter.Id))
+            {
+                db.PurchaseRequestItems.Add(new PurchaseRequestItem
+                {
+                    RequestId = purchaseRequest.Id,
+                    ProductId = filter.Id,
+                    Quantity = 2
+                });
+
+                db.SaveChanges();
+            }
         }
     }
 }
