@@ -399,6 +399,53 @@ namespace BarrocIntensTLS.Data
 
                 db.SaveChanges();
             }
+
+            if (!db.Invoices.Any(i => i.InvoiceNumber == "FAC-2026-001"))
+            {
+                db.Invoices.Add(new Invoice
+                {
+                    ContractId = contract.Id,
+                    InvoiceNumber = "FAC-2026-001",
+                    InvoiceDate = DateOnly.FromDateTime(DateTime.Today),
+                    DueDate = DateOnly.FromDateTime(DateTime.Today.AddDays(30)),
+                    TotalAmount = quote.TotalAmount,
+                    PaymentStatus = "Betaald",
+                    PaidAt = DateTime.Now
+                });
+
+                db.SaveChanges();
+            }
+
+            var order = db.Orders.FirstOrDefault(o =>
+                o.ContractId == contract.Id);
+
+            if (order == null)
+            {
+                order = new Order
+                {
+                    ContractId = contract.Id,
+                    OrderDate = DateOnly.FromDateTime(DateTime.Today),
+                    Status = "In behandeling"
+                };
+
+                db.Orders.Add(order);
+                db.SaveChanges();
+            }
+
+            if (!db.Deliveries.Any(d => d.OrderId == order.Id))
+            {
+                db.Deliveries.Add(new Delivery
+                {
+                    OrderId = order.Id,
+                    EmployeeId = mechanic.Id,
+                    DeliveryDate = DateTime.Today.AddDays(2),
+                    InstallationDate = DateTime.Today.AddDays(2),
+                    Status = "Gepland",
+                    CustomerConfirmed = false
+                });
+
+                db.SaveChanges();
+            }
         }
     }
 }
