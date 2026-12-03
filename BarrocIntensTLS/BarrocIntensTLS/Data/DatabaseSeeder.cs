@@ -54,8 +54,6 @@ namespace BarrocIntensTLS.Data
                 db.SaveChanges();
             }
 
-            db.SaveChanges();
-
             if (!db.Customers.Any())
             {
                 db.Customers.AddRange(
@@ -151,110 +149,107 @@ namespace BarrocIntensTLS.Data
                 );
 
                 db.SaveChanges();
+            }
 
-                var customer = db.Customers.FirstOrDefault(c =>
-                    c.Email == "bakkerij@example.com");
+            var customer = db.Customers.FirstOrDefault(c =>
+                c.Email == "bakkerij@example.com");
 
-                var employee = db.Employees.FirstOrDefault(e =>
-                    e.Email == "sales@barroc.test");
+            var employee = db.Employees.FirstOrDefault(e =>
+                e.Email == "sales@barroc.test");
 
-                var machine = db.Products.FirstOrDefault(p =>
-                    p.Name == "Barroc Basic");
+            var machine = db.Products.FirstOrDefault(p =>
+                p.Name == "Barroc Basic");
 
-                var beans = db.Products.FirstOrDefault(p =>
-                    p.Name == "Arabica koffiebonen 1kg");
+            var beans = db.Products.FirstOrDefault(p =>
+                p.Name == "Arabica koffiebonen 1kg");
 
-                if (customer == null || employee == null ||
-                    machine == null || beans == null)
-                    return;
+            if (customer == null || employee == null ||
+                machine == null || beans == null)
+                return;
 
-                if (!db.Quotes.Any())
+            var quote = db.Quotes.FirstOrDefault(q =>
+                q.CustomerId == customer.Id &&
+                q.Notes == "Offerte voor koffiemachine en koffiebonen");
+
+            if (quote == null)
+            {
+                quote = new Quote
                 {
-                    db.Quotes.Add(new Quote
+                    CustomerId = customer.Id,
+                    EmployeeId = employee.Id,
+                    QuoteDate = DateOnly.FromDateTime(DateTime.Today),
+                    Status = "Goedgekeurd",
+                    PaymentPeriod = 30,
+                    TotalAmount = 1289.90m,
+                    Notes = "Offerte voor koffiemachine en koffiebonen"
+                };
+
+                db.Quotes.Add(quote);
+                db.SaveChanges();
+            }
+
+            if (!db.QuoteItems.Any(q => q.QuoteId == quote.Id))
+            {
+                db.QuoteItems.AddRange(
+                    new QuoteItem
                     {
-                        CustomerId = customer.Id,
-                        EmployeeId = employee.Id,
-                        QuoteDate = DateOnly.FromDateTime(DateTime.Today),
-                        Status = "Goedgekeurd",
-                        PaymentPeriod = 30,
-                        TotalAmount = 1289.90m,
-                        Notes = "Offerte voor koffiemachine en koffiebonen"
-                    });
-
-                    db.SaveChanges();
-
-                    var quote = db.Quotes.FirstOrDefault(q =>
-                        q.CustomerId == customer.Id);
-
-                    if (quote == null)
-                        return;
-
-                    if (!db.QuoteItems.Any(q => q.QuoteId == quote.Id))
+                        QuoteId = quote.Id,
+                        ProductId = machine.Id,
+                        Quantity = 1,
+                        UnitPrice = machine.Price
+                    },
+                    new QuoteItem
                     {
-                        db.QuoteItems.AddRange(
-                            new QuoteItem
-                            {
-                                QuoteId = quote.Id,
-                                ProductId = machine.Id,
-                                Quantity = 1,
-                                UnitPrice = machine.Price
-                            },
-                            new QuoteItem
-                            {
-                                QuoteId = quote.Id,
-                                ProductId = beans.Id,
-                                Quantity = 2,
-                                UnitPrice = beans.Price
-                            }
-                        );
-
-                        db.SaveChanges();
-
-                        if (!db.Contracts.Any(c => c.QuoteId == quote.Id))
-                        {
-                            db.Contracts.Add(new Contract
-                            {
-                                QuoteId = quote.Id,
-                                CustomerId = customer.Id,
-                                StartDate = DateOnly.FromDateTime(DateTime.Today),
-                                EndDate = DateOnly.FromDateTime(DateTime.Today.AddYears(1)),
-                                PaymentPeriod = 30,
-                                Status = "Actief",
-                                SignedAt = DateTime.Now
-                            });
-
-                            db.SaveChanges();
-
-                            var contract = db.Contracts.FirstOrDefault(c =>
-                                c.QuoteId == quote.Id);
-
-                            if (contract == null)
-                                return;
-
-                            if (!db.ContractItems.Any(c => c.ContractId == contract.Id))
-                            {
-                                db.ContractItems.AddRange(
-                                    new ContractItem
-                                    {
-                                        ContractId = contract.Id,
-                                        ProductId = machine.Id,
-                                        Quantity = 1,
-                                        UnitPrice = machine.Price
-                                    },
-                                    new ContractItem
-                                    {
-                                        ContractId = contract.Id,
-                                        ProductId = beans.Id,
-                                        Quantity = 2,
-                                        UnitPrice = beans.Price
-                                    }
-                                );
-
-                                db.SaveChanges();
-                            }
-                        }
+                        QuoteId = quote.Id,
+                        ProductId = beans.Id,
+                        Quantity = 2,
+                        UnitPrice = beans.Price
                     }
-                }
+                );
+
+                db.SaveChanges();
+            }
+
+            var contract = db.Contracts.FirstOrDefault(c =>
+                c.QuoteId == quote.Id);
+
+            if (contract == null)
+            {
+                contract = new Contract
+                {
+                    QuoteId = quote.Id,
+                    CustomerId = customer.Id,
+                    StartDate = DateOnly.FromDateTime(DateTime.Today),
+                    EndDate = DateOnly.FromDateTime(DateTime.Today.AddYears(1)),
+                    PaymentPeriod = 30,
+                    Status = "Actief",
+                    SignedAt = DateTime.Now
+                };
+
+                db.Contracts.Add(contract);
+                db.SaveChanges();
+            }
+
+            if (!db.ContractItems.Any(c => c.ContractId == contract.Id))
+            {
+                db.ContractItems.AddRange(
+                    new ContractItem
+                    {
+                        ContractId = contract.Id,
+                        ProductId = machine.Id,
+                        Quantity = 1,
+                        UnitPrice = machine.Price
+                    },
+                    new ContractItem
+                    {
+                        ContractId = contract.Id,
+                        ProductId = beans.Id,
+                        Quantity = 2,
+                        UnitPrice = beans.Price
+                    }
+                );
+
+                db.SaveChanges();
             }
         }
     }
