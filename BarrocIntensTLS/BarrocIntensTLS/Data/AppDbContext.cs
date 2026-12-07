@@ -30,6 +30,9 @@ namespace BarrocIntensTLS.Data
                 "server=localhost;port=3306;user=root;password=root;database=barroc_intens",
                 ServerVersion.Parse("8.0.30")
             );
+
+            optionsBuilder.UseSeeding((context, _) =>
+                DatabaseSeeder.Seed((AppDbContext)context));
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
