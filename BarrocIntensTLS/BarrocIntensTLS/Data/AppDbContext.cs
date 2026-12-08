@@ -27,7 +27,7 @@ namespace BarrocIntensTLS.Data
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseMySql(
-                "server=localhost;port=3306;user=root;password=root;database=barroc_intens",
+                "server=localhost;port=3306;user=root;password=;database=barroc_intens",
                 ServerVersion.Parse("8.0.30")
             );
 

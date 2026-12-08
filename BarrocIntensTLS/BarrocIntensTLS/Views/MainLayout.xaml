@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="BarrocIntensTLS.MainLayout"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="#F4F4F4">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid
+            Grid.Column="0"
+            Background="#242424"
+            Padding="20,25">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Spacing="4">
+                <TextBlock
+                    Text="BARROC INTENS"
+                    Foreground="White"
+                    FontSize="20"
+                    FontWeight="SemiBold"/>
+
+                <TextBlock
+                    Text="VERHUUR &amp; SERVICE"
+                    Foreground="#AAAAAA"
+                    FontSize="9"/>
+            </StackPanel>
+
+            <StackPanel
+                Grid.Row="1"
+                Margin="0,30,0,0"
+                Spacing="8">
+
+                <Button
+                    x:Name="DashboardNavButton"
+                    Content="01    Dashboard"
+                    Tag="Dashboard"
+                    Click="NavigationButton_Click"
+                    Width="260"
+                    Height="42"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Padding="12,0"
+                    CornerRadius="2"
+                    FontSize="12"
+                    Background="White"
+                    Foreground="#242424"
+                    BorderThickness="0"/>
+
+                <Button
+                    x:Name="SalesNavButton"
+                    Content="02    Sales"
+                    Tag="Sales"
+                    Click="NavigationButton_Click"
+                    Width="260"
+                    Height="42"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Padding="12,0"
+                    CornerRadius="2"
+                    FontSize="12"
+                    Background="Transparent"
+                    Foreground="#CCCCCC"
+                    BorderThickness="0"/>
+
+                <Button
+                    x:Name="FinanceNavButton"
+                    Content="03    Finance"
+                    Tag="Finance"
+                    Click="NavigationButton_Click"
+                    Width="260"
+                    Height="42"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Padding="12,0"
+                    CornerRadius="2"
+                    FontSize="12"
+                    Background="Transparent"
+                    Foreground="#CCCCCC"
+                    BorderThickness="0"/>
+
+                <Button
+                    x:Name="InkoopNavButton"
+                    Content="04    Inkoop"
+                    Tag="Inkoop"
+                    Click="NavigationButton_Click"
+                    Width="260"
+                    Height="42"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Padding="12,0"
+                    CornerRadius="2"
+                    FontSize="12"
+                    Background="Transparent"
+                    Foreground="#CCCCCC"
+                    BorderThickness="0"/>
+
+                <Button
+                    x:Name="MaintenanceNavButton"
+                    Content="05    Maintenance"
+                    Tag="Maintenance"
+                    Click="NavigationButton_Click"
+                    Width="260"
+                    Height="42"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Padding="12,0"
+                    CornerRadius="2"
+                    FontSize="12"
+                    Background="Transparent"
+                    Foreground="#CCCCCC"
+                    BorderThickness="0"/>
+
+                <Button
+                    x:Name="CustomersNavButton"
+                    Content="06    Klantenbeheer"
+                    Tag="Klantenbeheer"
+                    Click="NavigationButton_Click"
+                    Width="260"
+                    Height="42"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Padding="12,0"
+                    CornerRadius="2"
+                    FontSize="12"
+                    Background="Transparent"
+                    Foreground="#CCCCCC"
+                    BorderThickness="0"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="2" Spacing="10">
+
+                <TextBlock
+                    Text="ÉÉN CENTRAAL KLANTDOSSIER"
+                    Foreground="#CCCCCC"
+                    FontSize="9"
+                    FontWeight="SemiBold"/>
+
+                <TextBlock
+                    Text="Sales, Finance, Inkoop en Maintenance werken met dezelfde klantgegevens."
+                    Foreground="#AAAAAA"
+                    FontSize="10"
+                    TextWrapping="Wrap"/>
+
+                <StackPanel
+                    Padding="0,12"
+                    Spacing="4">
+
+                    <TextBlock
+                        x:Name="SidebarName"
+                        Text="Medewerker"
+                        Foreground="White"
+                        FontSize="12"
+                        FontWeight="SemiBold"/>
+
+                    <TextBlock
+                        x:Name="AccountRoleText"
+                        Text="Medewerker · Sales"
+                        Foreground="#AAAAAA"
+                        FontSize="10"/>
+
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <Grid
+            Grid.Column="1"
+            Background="#F4F4F4">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="64"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid
+                Grid.Row="0"
+                Background="White"
+                Padding="28,0">
+
+                <TextBlock
+                    Text="Werkruimte  /  Dashboard"
+                    Foreground="#777777"
+                    FontSize="13"
+                    VerticalAlignment="Center"/>
+
+                <StackPanel
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Spacing="25">
+
+                    <TextBlock
+                        x:Name="DateText"
+                        Text="Datum"
+                        Foreground="#777777"
+                        FontSize="12"
+                        VerticalAlignment="Center"/>
+
+                    <Button
+                        x:Name="TopAccountButton"
+                        Background="#F0F0F0"
+                        Foreground="#242424"
+                        BorderThickness="0"
+                        Padding="14,0"
+                        MinWidth="175"
+                        Height="44"
+                        CornerRadius="4"
+                        VerticalAlignment="Center"
+                        HorizontalContentAlignment="Center"
+                        Click="TopAccountButton_Click">
+
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Spacing="12"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center">
+
+                            <FontIcon
+                                Glyph="&#xE77B;"
+                                FontSize="16"
+                                Foreground="#555555"/>
+
+                            <TextBlock
+                                x:Name="TopBarName"
+                                Text="Medewerker"
+                                Foreground="#242424"
+                                FontSize="13"
+                                VerticalAlignment="Center"/>
+
+                            <FontIcon
+                                x:Name="DropdownArrow"
+                                Glyph="&#xE70D;"
+                                FontSize="11"
+                                Foreground="#666666"
+                                VerticalAlignment="Center"/>
+
+                        </StackPanel>
+
+                        <Button.Flyout>
+                            <MenuFlyout
+                                x:Name="AccountFlyout"
+                                Placement="Bottom"
+                                Opened="AccountFlyout_Opened"
+                                Closed="AccountFlyout_Closed">
+
+                                <MenuFlyoutItem
+                                    Text="Uitloggen"
+                                    Click="LogoutButton_Click"/>
+
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Frame
+                x:Name="ContentFrame"
+                Grid.Row="1"
+                Background="#F4F4F4"/>
+
+        </Grid>
+    </Grid>
+</Page>
