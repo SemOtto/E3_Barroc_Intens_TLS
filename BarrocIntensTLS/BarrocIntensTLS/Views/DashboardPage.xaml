@@ -37,12 +37,15 @@
 
     <ScrollViewer
         VerticalScrollBarVisibility="Auto"
-        HorizontalScrollBarVisibility="Auto">
+        HorizontalScrollBarVisibility="Auto"
+        VerticalContentAlignment="Top"
+        HorizontalContentAlignment="Stretch">
 
         <StackPanel
             Padding="28"
             Spacing="22"
-            MinWidth="850">
+            MinWidth="850"
+            VerticalAlignment="Top">
 
             <StackPanel Spacing="6">
 
@@ -56,6 +59,12 @@
                     Text="Alles wat vandaag aandacht vraagt, op één plek."
                     Foreground="#777777"
                     FontSize="13"/>
+
+                <TextBlock
+                    x:Name="AvailableDepartmentText"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="#242424"/>
 
             </StackPanel>
 

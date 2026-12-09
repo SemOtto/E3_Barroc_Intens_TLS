@@ -2,6 +2,7 @@ using BarrocIntensTLS.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using BarrocIntensTLS.Services;
 using System;
 using System.Globalization;
 using System.Linq;
@@ -13,6 +14,21 @@ namespace BarrocIntensTLS.Views
         public DashboardPage()
         {
             InitializeComponent();
+
+            var employee = UserSession.CurrentEmployee;
+
+            string department = employee?.Role switch
+            {
+                "Sales" => "Sales",
+                "Finance" => "Finance",
+                "Inkoop" => "Inkoop",
+                "Maintenance" => "Maintenance",
+                _ => "Geen beschikbare afdeling"
+            };
+
+            AvailableDepartmentText.Text =
+                $"Beschikbare afdeling: {department}";
+
             Loaded += DashboardPage_Loaded;
         }
 
