@@ -64,7 +64,7 @@ namespace BarrocIntensTLS.Data
                         PostalCode = "4611 AB",
                         City = "Bergen op Zoom",
                         Email = "bakkerij@example.com",
-                        PaymentMethod = "Factuur",
+                        PaymentMethod = "Invoice",
                         IsActive = true,
                         CreatedAt = DateTime.Now
                     },
@@ -75,7 +75,7 @@ namespace BarrocIntensTLS.Data
                         PostalCode = "4701 AB",
                         City = "Roosendaal",
                         Email = "kantoor@example.com",
-                        PaymentMethod = "Factuur",
+                        PaymentMethod = "Invoice",
                         IsActive = true,
                         CreatedAt = DateTime.Now
                     },
@@ -86,7 +86,7 @@ namespace BarrocIntensTLS.Data
                         PostalCode = "4811 AB",
                         City = "Breda",
                         Email = "hotel@example.com",
-                        PaymentMethod = "Factuur",
+                        PaymentMethod = "Invoice",
                         IsActive = true,
                         CreatedAt = DateTime.Now
                     }
@@ -101,7 +101,7 @@ namespace BarrocIntensTLS.Data
                     new Product
                     {
                         Name = "Barroc Basic",
-                        Type = "Koffiemachine",
+                        Type = "Machine",
                         Price = 1250.00m,
                         StockQuantity = 10,
                         IsAvailable = true
@@ -109,7 +109,7 @@ namespace BarrocIntensTLS.Data
                     new Product
                     {
                         Name = "Barroc Premium",
-                        Type = "Koffiemachine",
+                        Type = "Machine",
                         Price = 2450.00m,
                         StockQuantity = 5,
                         IsAvailable = true
@@ -117,7 +117,7 @@ namespace BarrocIntensTLS.Data
                     new Product
                     {
                         Name = "Arabica koffiebonen 1kg",
-                        Type = "Koffiebonen",
+                        Type = "CoffeeBeans",
                         Price = 19.95m,
                         StockQuantity = 100,
                         IsAvailable = true
@@ -125,7 +125,7 @@ namespace BarrocIntensTLS.Data
                     new Product
                     {
                         Name = "Robusta koffiebonen 1kg",
-                        Type = "Koffiebonen",
+                        Type = "CoffeeBeans",
                         Price = 15.95m,
                         StockQuantity = 80,
                         IsAvailable = true
@@ -133,7 +133,7 @@ namespace BarrocIntensTLS.Data
                     new Product
                     {
                         Name = "Waterfilter",
-                        Type = "Onderdeel",
+                        Type = "Part",
                         Price = 24.95m,
                         StockQuantity = 30,
                         IsAvailable = true
@@ -141,7 +141,7 @@ namespace BarrocIntensTLS.Data
                     new Product
                     {
                         Name = "Waterpomp",
-                        Type = "Onderdeel",
+                        Type = "Part",
                         Price = 89.95m,
                         StockQuantity = 15,
                         IsAvailable = true
@@ -178,7 +178,7 @@ namespace BarrocIntensTLS.Data
                     CustomerId = customer.Id,
                     EmployeeId = employee.Id,
                     QuoteDate = DateOnly.FromDateTime(DateTime.Today),
-                    Status = "Goedgekeurd",
+                    Status = "Approved",
                     PaymentPeriod = 30,
                     TotalAmount = 1289.90m,
                     Notes = "Offerte voor koffiemachine en koffiebonen"
@@ -222,7 +222,7 @@ namespace BarrocIntensTLS.Data
                     StartDate = DateOnly.FromDateTime(DateTime.Today),
                     EndDate = DateOnly.FromDateTime(DateTime.Today.AddYears(1)),
                     PaymentPeriod = 30,
-                    Status = "Actief",
+                    Status = "Active",
                     SignedAt = DateTime.Now
                 };
 
@@ -262,7 +262,7 @@ namespace BarrocIntensTLS.Data
                     ProductId = machine.Id,
                     ContractId = contract.Id,
                     SerialNumber = "BR-2026-001",
-                    Status = "Actief"
+                    Status = "Active"
                 };
 
                 db.Machines.Add(coffeeMachine);
@@ -286,7 +286,7 @@ namespace BarrocIntensTLS.Data
                     MachineId = coffeeMachine.Id,
                     EmployeeId = mechanic.Id,
                     ScheduledDate = DateTime.Today.AddDays(7),
-                    Status = "Gepland",
+                    Status = "Planned",
                     Notes = "Periodiek onderhoud"
                 };
 
@@ -322,7 +322,7 @@ namespace BarrocIntensTLS.Data
                 {
                     CustomerId = customer.Id,
                     EmployeeId = finance.Id,
-                    Result = "Goedgekeurd",
+                    Result = "Approved",
                     Notes = "Fictieve BKR-controle",
                     AssessedAt = DateTime.Now
                 });
@@ -378,7 +378,7 @@ namespace BarrocIntensTLS.Data
                 {
                     WorkOrderId = workOrder.Id,
                     RequestedBy = mechanic.Id,
-                    Status = "In afwachting",
+                    Status = "Pending",
                     RequestDate = DateTime.Now
                 };
 
@@ -409,7 +409,7 @@ namespace BarrocIntensTLS.Data
                     InvoiceDate = DateOnly.FromDateTime(DateTime.Today),
                     DueDate = DateOnly.FromDateTime(DateTime.Today.AddDays(30)),
                     TotalAmount = quote.TotalAmount,
-                    PaymentStatus = "Betaald",
+                    PaymentStatus = "Paid",
                     PaidAt = DateTime.Now
                 });
 
@@ -425,7 +425,7 @@ namespace BarrocIntensTLS.Data
                 {
                     ContractId = contract.Id,
                     OrderDate = DateOnly.FromDateTime(DateTime.Today),
-                    Status = "In behandeling"
+                    Status = "Processing"
                 };
 
                 db.Orders.Add(order);
@@ -440,7 +440,7 @@ namespace BarrocIntensTLS.Data
                     EmployeeId = mechanic.Id,
                     DeliveryDate = DateTime.Today.AddDays(2),
                     InstallationDate = DateTime.Today.AddDays(2),
-                    Status = "Gepland",
+                    Status = "Planned",
                     CustomerConfirmed = false
                 });
 
