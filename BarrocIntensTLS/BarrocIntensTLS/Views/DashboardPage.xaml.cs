@@ -1,8 +1,10 @@
-using BarrocIntensTLS.Data;
+﻿using BarrocIntensTLS.Data;
+using BarrocIntensTLS.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using BarrocIntensTLS.Services;
+using Microsoft.UI.Xaml.Media;
 using System;
 using System.Globalization;
 using System.Linq;
@@ -11,200 +13,271 @@ namespace BarrocIntensTLS.Views
 {
     public sealed partial class DashboardPage : Page
     {
+        private bool _showAllCustomers = false;
+
         public DashboardPage()
         {
             InitializeComponent();
 
-            var employee = UserSession.CurrentEmployee;
-
-            string department = employee?.Role switch
-            {
-                "Sales" => "Sales",
-                "Finance" => "Finance",
-                "Inkoop" => "Inkoop",
-                "Maintenance" => "Maintenance",
-                _ => "Geen beschikbare afdeling"
-            };
-
             AvailableDepartmentText.Text =
-                $"Beschikbare afdeling: {department}";
+                "Beschikbare afdeling: " +
+                (UserSession.CurrentEmployee?.Role ?? "Geen");
 
             Loaded += DashboardPage_Loaded;
         }
 
-        private async void DashboardPage_Loaded(
-            object sender, RoutedEventArgs e)
+        private async void DashboardPage_Loaded(object sender, RoutedEventArgs e)
         {
             try
             {
                 using var db = new AppDbContext();
 
                 DateTime today = DateTime.Today;
-                DateTime tomorrow = today.AddDays(1);
+                DateOnly date = DateOnly.FromDateTime(today);
 
-                int dayOffset = ((int)today.DayOfWeek + 6) % 7;
-                DateTime weekStart = today.AddDays(-dayOffset);
+                DateTime monthStart = new DateTime(today.Year, today.Month, 1);
+                DateTime weekStart = today;
+
+                while (weekStart.DayOfWeek != DayOfWeek.Monday)
+                    weekStart = weekStart.AddDays(-1);
+
                 DateTime weekEnd = weekStart.AddDays(7);
 
-                var activeCustomers = db.Customers
-                    .AsNoTracking()
-                    .Where(c => c.IsActive == true);
+                var customers = await db.Customers.AsNoTracking()
+                    .Where(c => c.IsActive == true)
+                    .OrderBy(c => c.Name)
+                    .ToListAsync();
 
-                CustomerCountText.Text =
-                    (await activeCustomers.CountAsync()).ToString();
+                var contracts = await db.Contracts.AsNoTracking()
+                    .Where(c => c.Status == "Active")
+                    .ToListAsync();
 
-                var activeContracts = db.Contracts
-                    .AsNoTracking()
-                    .Where(c => c.Status == "Active");
+                var invoices = await db.Invoices.AsNoTracking().ToListAsync();
 
-                ContractCountText.Text =
-                    (await activeContracts.CountAsync()).ToString();
-
-                var outstandingInvoices = db.Invoices
-                    .AsNoTracking()
+                var openInvoices = invoices
                     .Where(i => i.PaymentStatus != null &&
                                 i.PaymentStatus != "Paid" &&
-                                i.PaymentStatus != "Cancelled");
+                                i.PaymentStatus != "Cancelled")
+                    .ToList();
 
-                decimal invoiceAmount = await outstandingInvoices
-                    .SumAsync(i => (decimal?)i.TotalAmount) ?? 0;
+                var overdueInvoices = openInvoices
+                    .Where(i => i.DueDate < date)
+                    .ToList();
 
-                InvoiceAmountText.Text = invoiceAmount.ToString(
-                    "C2", CultureInfo.GetCultureInfo("nl-NL"));
-
-                var machines = await db.Products
-                    .AsNoTracking()
-                    .Where(p => p.Type == "Machine")
+                var products = await db.Products.AsNoTracking()
                     .OrderBy(p => p.Name)
                     .ToListAsync();
 
-                var availableMachines = machines
-                    .Where(p => p.IsAvailable == true &&
-                                p.StockQuantity > 0)
+                var machines = products
+                    .Where(p => p.Type == "Machine")
                     .ToList();
 
-                StockCountText.Text = availableMachines
-                    .Sum(p => (int?)p.StockQuantity ?? 0)
-                    .ToString();
+                var installedMachines = await db.Machines.AsNoTracking()
+                    .ToListAsync();
 
-                var plannedMaintenance = db.MaintenanceAppointments
-                    .AsNoTracking()
-                    .Where(a => a.Status == "Planned");
+                var appointments = await db.MaintenanceAppointments.AsNoTracking()
+                    .Where(a => a.Status == "Planned" || a.Status == "InProgress")
+                    .OrderBy(a => a.ScheduledDate)
+                    .ToListAsync();
 
-                MaintenanceCountText.Text = (await plannedMaintenance
-                    .CountAsync(a => a.ScheduledDate >= weekStart &&
-                                     a.ScheduledDate < weekEnd))
-                    .ToString();
+                var todayAppointments = appointments
+                    .Where(a => a.ScheduledDate >= today &&
+                                a.ScheduledDate < today.AddDays(1))
+                    .ToList();
+
+                var employees = await db.Employees
+                    .Select(e => new { e.Id, e.Name })
+                    .ToListAsync();
+
+                int openWorkOrders = await db.WorkOrders
+                    .CountAsync(w => w.Status == "Open");
+
+                int lowStockParts = products.Count(p =>
+                    p.Type == "Part" && p.StockQuantity < 5);
+
+                int lowStockMachines = machines.Count(p =>
+                    p.StockQuantity < 5);
+
+                int stock = machines
+                    .Where(p => p.IsAvailable == true && p.StockQuantity > 0)
+                    .Sum(p => p.StockQuantity ?? 0);
+
+                CustomerCountText.Text = customers.Count.ToString();
+
+                CustomerInfoText.Text =
+                    $"+ {customers.Count(c => c.CreatedAt >= monthStart && c.CreatedAt < monthStart.AddMonths(1))} deze maand";
+
+                ContractCountText.Text = contracts.Count.ToString();
+
+                ContractInfoText.Text =
+                    $"{contracts.Count(c => c.EndDate >= date && c.EndDate <= date.AddDays(30))} lopen binnen 30 dagen af";
+
+                InvoiceAmountText.Text = FormatMoney(
+                    openInvoices.Sum(i => i.TotalAmount ?? 0));
+
+                InvoiceInfoText.Text =
+                    $"{openInvoices.Count} facturen · {overdueInvoices.Count} verlopen";
+
+                StockCountText.Text = stock.ToString();
+
+                StockInfoText.Text =
+                    $"{lowStockMachines} onder minimumvoorraad";
+
+                MaintenanceCountText.Text = appointments.Count(a =>
+                    a.ScheduledDate >= weekStart &&
+                    a.ScheduledDate < weekEnd).ToString();
+
+                MaintenanceInfoText.Text =
+                    $"{todayAppointments.Count} afspraken vandaag";
 
                 CustomerList.Children.Clear();
                 MaintenanceList.Children.Clear();
                 MachineList.Children.Clear();
                 NotificationList.Children.Clear();
 
-                var customers = await activeCustomers
-                    .OrderBy(c => c.Name)
-                    .Take(5)
-                    .Select(c => new
-                    {
-                        c.Name,
-                        ContractCount = db.Contracts.Count(
-                            contract => contract.CustomerId == c.Id &&
-                                        contract.Status == "Active")
-                    })
-                    .ToListAsync();
-
                 foreach (var customer in customers)
                 {
-                    AddRow(
-                        CustomerList,
-                        customer.Name,
-                        customer.ContractCount.ToString(),
-                        "Actief");
-                }
+                    var contract = contracts
+                        .Where(c => c.CustomerId == customer.Id)
+                        .OrderByDescending(c => c.StartDate)
+                        .FirstOrDefault();
 
-                if (customers.Count == 0)
-                {
-                    AddMessage(CustomerList,
-                        "Geen actieve klantdossiers.");
-                }
+                    string contractText = "Geen actief contract";
+                    string paymentText = "Niet van toepassing";
+                    string nextStep = "Klant opvolgen";
 
-                var appointments = await (
-                    from appointment in plannedMaintenance
-                    join machine in db.Machines
-                        on appointment.MachineId equals machine.Id
-                    where appointment.ScheduledDate >= today &&
-                          appointment.ScheduledDate < tomorrow
-                    orderby appointment.ScheduledDate
-                    select new
+                    if (contract != null)
                     {
-                        appointment.ScheduledDate,
-                        machine.SerialNumber
-                    })
-                    .ToListAsync();
+                        contractText = $"#{contract.Id}";
 
-                foreach (var appointment in appointments)
+                        var customerInvoices = invoices
+                            .Where(i => i.ContractId == contract.Id)
+                            .ToList();
+
+                        var openInvoice = openInvoices
+                            .FirstOrDefault(i => i.ContractId == contract.Id);
+
+                        var overdueInvoice = overdueInvoices
+                            .Where(i => i.ContractId == contract.Id)
+                            .OrderBy(i => i.DueDate)
+                            .FirstOrDefault();
+
+                        bool maintenanceToday = todayAppointments.Any(a =>
+                            installedMachines.Any(m =>
+                                m.Id == a.MachineId &&
+                                m.ContractId == contract.Id));
+
+                        nextStep = "Geen actie nodig";
+                        paymentText = "Geen factuur";
+
+                        if (customerInvoices.Any(i => i.PaymentStatus == "Paid"))
+                            paymentText = "Betaald";
+
+                        if (openInvoice != null)
+                        {
+                            paymentText = "Openstaand";
+                            nextStep = "Betaling opvolgen";
+                        }
+
+                        if (maintenanceToday)
+                            nextStep = "Onderhoud vandaag";
+
+                        if (overdueInvoice != null)
+                        {
+                            int days = date.DayNumber -
+                                overdueInvoice.DueDate.GetValueOrDefault().DayNumber;
+
+                            paymentText = $"{days} dagen verlopen";
+                            nextStep = "Betaling opvolgen";
+                        }
+                    }
+
+                    AddRow(CustomerList, customer.Name,
+                        contractText, paymentText, nextStep);
+                }
+
+                UpdateCustomerFilter();
+
+                foreach (var appointment in todayAppointments)
                 {
-                    string time = ((DateTime?)appointment.ScheduledDate)
-                        ?.ToString("HH:mm") ?? "-";
+                    var machine = installedMachines
+                        .FirstOrDefault(m => m.Id == appointment.MachineId);
 
-                    AddRow(
+                    var contract = contracts
+                        .FirstOrDefault(c => c.Id == machine?.ContractId);
+
+                    var customer = customers
+                        .FirstOrDefault(c => c.Id == contract?.CustomerId);
+
+                    var employee = employees
+                        .FirstOrDefault(e => e.Id == appointment.EmployeeId);
+
+                    string time = appointment.ScheduledDate?.ToString("HH:mm") ?? "-";
+                    string customerName = customer?.Name ?? machine?.SerialNumber ?? "Onbekend";
+                    string employeeName = employee?.Name ?? "Niet toegewezen";
+                    string status = appointment.Status == "InProgress" ? "Bezig" : "Gepland";
+
+                    AddDetail(
                         MaintenanceList,
-                        appointment.SerialNumber ?? "Machine",
-                        time);
+                        $"{time}  {customerName} · {status}",
+                        $"{employeeName} · {appointment.Notes}");
                 }
 
-                if (appointments.Count == 0)
+                if (todayAppointments.Count == 0)
+                    AddDetail(MaintenanceList,
+                        "Geen onderhoud gepland voor vandaag.", "");
+
+                MaintenanceSummaryText.Text =
+                    $"{todayAppointments.Count} afspraken vandaag";
+
+                int totalRented = 0;
+
+                foreach (var product in machines)
                 {
-                    AddMessage(MaintenanceList,
-                        "Geen onderhoud gepland voor vandaag.");
+                    int available = product.IsAvailable == true
+                        ? Math.Max(0, product.StockQuantity ?? 0)
+                        : 0;
+
+                    int rented = installedMachines.Count(m =>
+                        m.ProductId == product.Id &&
+                        m.Status == "Active" &&
+                        contracts.Any(c => c.Id == m.ContractId));
+
+                    totalRented += rented;
+
+                    AddRow(MachineList, product.Name,
+                        available.ToString(), rented.ToString());
                 }
 
-                foreach (var machine in availableMachines)
+                MachineSummaryText.Text =
+                    $"{stock} beschikbaar · {totalRented} verhuurd";
+
+                if (overdueInvoices.Count > 0)
                 {
-                    AddRow(
-                        MachineList,
-                        machine.Name,
-                        machine.StockQuantity.ToString() ?? "0");
+                    decimal overdueAmount = overdueInvoices
+                        .Sum(i => i.TotalAmount ?? 0);
+
+                    AddDetail(NotificationList,
+                        $"{overdueInvoices.Count} facturen zijn verlopen",
+                        $"Finance · {FormatMoney(overdueAmount)} openstaand");
                 }
 
-                if (availableMachines.Count == 0)
+                if (lowStockParts > 0)
                 {
-                    AddMessage(MachineList,
-                        "Geen machines beschikbaar.");
-                }
-
-                int invoiceCount =
-                    await outstandingInvoices.CountAsync();
-
-                int openWorkOrders = await db.WorkOrders
-                    .CountAsync(w => w.Status == "Open");
-
-                int outOfStock = machines
-                    .Count(p => p.StockQuantity <= 0);
-
-                if (invoiceCount > 0)
-                {
-                    AddMessage(NotificationList,
-                        $"{invoiceCount} openstaande facturen.");
+                    AddDetail(NotificationList,
+                        $"{lowStockParts} onderdelen onder minimumvoorraad",
+                        "Inkoop · Voorraad controleren");
                 }
 
                 if (openWorkOrders > 0)
                 {
-                    AddMessage(NotificationList,
-                        $"{openWorkOrders} openstaande werkorders.");
-                }
-
-                if (outOfStock > 0)
-                {
-                    AddMessage(NotificationList,
-                        $"{outOfStock} machinemodellen niet op voorraad.");
+                    AddDetail(NotificationList,
+                        $"{openWorkOrders} openstaande werkorders",
+                        "Maintenance · Werkzaamheden opvolgen");
                 }
 
                 if (NotificationList.Children.Count == 0)
-                {
-                    AddMessage(NotificationList,
-                        "Geen bijzonderheden.");
-                }
+                    AddDetail(NotificationList, "Geen bijzonderheden.", "");
             }
             catch (Exception ex)
             {
@@ -214,59 +287,149 @@ namespace BarrocIntensTLS.Views
                 StockCountText.Text = "-";
                 MaintenanceCountText.Text = "-";
 
+                CustomerInfoText.Text = "";
+                ContractInfoText.Text = "";
+                InvoiceInfoText.Text = "";
+                StockInfoText.Text = "";
+                MaintenanceInfoText.Text = "";
+
                 CustomerList.Children.Clear();
                 MaintenanceList.Children.Clear();
                 MachineList.Children.Clear();
                 NotificationList.Children.Clear();
 
-                AddMessage(NotificationList,
-                    "Dashboardgegevens konden niet worden geladen.");
+                CustomerSummaryText.Text = "";
+                MachineSummaryText.Text = "";
+                MaintenanceSummaryText.Text = "";
+
+                AddDetail(NotificationList,
+                    "Dashboardgegevens konden niet worden geladen.", "");
 
                 System.Diagnostics.Debug.WriteLine(ex);
             }
         }
 
-        private static void AddRow(
-            StackPanel panel, params string[] values)
+        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            var grid = new Grid
+            UpdateCustomerFilter();
+        }
+
+        private void ShowCustomersButton_Click(object sender, RoutedEventArgs e)
+        {
+            _showAllCustomers = !_showAllCustomers;
+
+            ShowCustomersButton.Content = _showAllCustomers
+                ? "Minder klanten"
+                : "Alle klanten →";
+
+            UpdateCustomerFilter();
+        }
+
+        private void UpdateCustomerFilter()
+        {
+            if (CustomerList == null || CustomerSummaryText == null ||
+                SearchBox == null)
+                return;
+
+            string search = SearchBox.Text.Trim();
+            int visible = 0;
+
+            foreach (var child in CustomerList.Children)
             {
-                Padding = new Thickness(12, 4, 12, 4),
-                ColumnSpacing = 4
-            };
+                if (child is not Border row)
+                    continue;
+
+                string name = row.Tag?.ToString() ?? "";
+
+                bool matches = name.Contains(
+                    search, StringComparison.OrdinalIgnoreCase);
+
+                bool show = matches &&
+                    (_showAllCustomers || search.Length > 0 || visible < 5);
+
+                row.Visibility = show
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+
+                if (show)
+                    visible++;
+            }
+
+            ShowCustomersButton.IsEnabled = search.Length == 0;
+
+            CustomerSummaryText.Text =
+                $"{visible} van {CustomerList.Children.Count} klantdossiers weergegeven";
+        }
+
+        private void AddRow(StackPanel panel, params string[] values)
+        {
+            Grid grid = new Grid();
+            grid.Padding = new Thickness(8, 12, 8, 12);
+            grid.ColumnSpacing = 4;
 
             for (int i = 0; i < values.Length; i++)
             {
+                double width = i == 0 ? 2 : 1;
+
+                if (values.Length == 4 && i == 2)
+                    width = 1.5;
+
+                if (values.Length == 4 && i == 3)
+                    width = 1.7;
+
                 grid.ColumnDefinitions.Add(new ColumnDefinition
                 {
-                    Width = new GridLength(
-                        i == 0 ? 2 : 1,
-                        GridUnitType.Star)
+                    Width = new GridLength(width, GridUnitType.Star)
                 });
 
-                var text = new TextBlock
-                {
-                    Text = values[i],
-                    FontSize = 12,
-                    TextWrapping = TextWrapping.Wrap
-                };
+                TextBlock text = new TextBlock();
+                text.Text = values[i];
+                text.FontSize = 12;
+                text.TextWrapping = TextWrapping.Wrap;
 
                 Grid.SetColumn(text, i);
                 grid.Children.Add(text);
             }
 
-            panel.Children.Add(grid);
+            Border row = new Border();
+            row.Tag = values[0];
+            row.Child = grid;
+            row.BorderBrush = new SolidColorBrush(Colors.Gainsboro);
+            row.BorderThickness = new Thickness(0, 0, 0, 1);
+
+            panel.Children.Add(row);
         }
 
-        private static void AddMessage(
-            StackPanel panel, string message)
+        private void AddDetail(StackPanel panel, string title, string description)
         {
-            panel.Children.Add(new TextBlock
+            StackPanel item = new StackPanel();
+            item.Spacing = 4;
+
+            item.Children.Add(new TextBlock
             {
-                Text = message,
-                FontSize = 12,
+                Text = title,
+                FontSize = 13,
                 TextWrapping = TextWrapping.Wrap
             });
+
+            if (!string.IsNullOrEmpty(description))
+            {
+                item.Children.Add(new TextBlock
+                {
+                    Text = description,
+                    FontSize = 11,
+                    Foreground = new SolidColorBrush(Colors.Gray),
+                    TextWrapping = TextWrapping.Wrap
+                });
+            }
+
+            panel.Children.Add(item);
+        }
+
+        private string FormatMoney(decimal amount)
+        {
+            return amount.ToString("C2",
+                CultureInfo.GetCultureInfo("nl-NL"));
         }
     }
 }
