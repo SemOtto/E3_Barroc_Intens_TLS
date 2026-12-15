@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="BarrocIntensTLS.Views.CustomersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:BarrocIntensTLS.Models"
+    Loaded="CustomersPage_Loaded"
+    RequestedTheme="Light"
+    Background="#F4F4F4">
+
+    <ScrollViewer
+        HorizontalScrollMode="Disabled"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto"
+        HorizontalContentAlignment="Stretch"
+        VerticalContentAlignment="Top">
+
+        <Grid x:Name="LayoutGrid"
+              Padding="24"
+              MaxWidth="1400"
+              SizeChanged="LayoutGrid_SizeChanged"
+              RowSpacing="16">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="FormColumn" Width="*"/>
+                <ColumnDefinition x:Name="OverviewColumn" Width="0"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Row="0"
+                        Grid.ColumnSpan="2"
+                        Spacing="4">
+
+                <TextBlock
+                    Text="BARROC INTENS / KLANTBEHEER"
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                <TextBlock
+                    Text="Zakelijke klanten"
+                    FontSize="30"
+                    FontWeight="SemiBold"/>
+
+                <TextBlock
+                    Text="Voeg een klant toe of bekijk de bestaande klantgegevens."
+                    TextWrapping="Wrap"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+            </StackPanel>
+
+            <StackPanel Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        Spacing="8">
+
+                <InfoBar x:Name="StatusInfoBar"
+                         IsOpen="False"
+                         IsClosable="True"/>
+
+                <ProgressBar x:Name="BusyProgressBar"
+                             IsIndeterminate="True"
+                             Visibility="Collapsed"/>
+
+            </StackPanel>
+
+            <!-- Klantenformulier -->
+
+            <Border x:Name="FormCard"
+                    Grid.Row="2"
+                    Grid.Column="0"
+                    Padding="20"
+                    CornerRadius="4"
+                    BorderThickness="1"
+                    BorderBrush="#E3E3E3"
+                    Background="White">
+
+                <StackPanel Spacing="12">
+
+                    <TextBlock Text="Nieuwe klant"
+                               FontSize="18"
+                               FontWeight="SemiBold"/>
+
+                    <TextBlock
+                        Text="Velden met een * zijn verplicht."
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                    <TextBox x:Name="NameTextBox"
+                             Header="Naam / bedrijfsnaam *"
+                             MaxLength="150"
+                             PlaceholderText="Bijv. Koffiehuis De Markt"/>
+
+                    <TextBox x:Name="AddressTextBox"
+                             Header="Adres *"
+                             MaxLength="255"
+                             PlaceholderText="Straat en huisnummer"/>
+
+                    <Grid ColumnSpacing="12">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox x:Name="PostalCodeTextBox"
+                                 Header="Postcode"
+                                 MaxLength="20"
+                                 PlaceholderText="1234 AB"/>
+
+                        <TextBox x:Name="CityTextBox"
+                                 Grid.Column="1"
+                                 Header="Plaats"
+                                 MaxLength="100"/>
+
+                    </Grid>
+
+                    <TextBox x:Name="EmailTextBox"
+                             Header="E-mailadres *"
+                             MaxLength="150"
+                             InputScope="EmailSmtpAddress"
+                             PlaceholderText="info@bedrijf.nl"/>
+
+                    <TextBox x:Name="PhoneTextBox"
+                             Header="Telefoonnummer *"
+                             MaxLength="30"
+                             InputScope="TelephoneNumber"
+                             PlaceholderText="+31 6 12345678"/>
+
+                    <TextBox x:Name="PaymentMethodTextBox"
+                             Header="Betaalwijze *"
+                             MaxLength="50"
+                             PlaceholderText="Bijv. Factuur"/>
+
+                    <InfoBar x:Name="ValidationInfoBar"
+                             IsOpen="False"
+                             IsClosable="False"
+                             Severity="Error"
+                             Title="Controleer de invoer"/>
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8">
+
+                        <Button x:Name="SaveButton"
+                                Content="Klant opslaan"
+                                Click="SaveButton_Click"
+                                Background="#242424"
+                                Foreground="White"/>
+
+                        <Button x:Name="ClearButton"
+                                Content="Wissen"
+                                Click="ClearButton_Click"/>
+
+                    </StackPanel>
+
+                </StackPanel>
+
+            </Border>
+
+            <!-- Klantenoverzicht -->
+
+            <Border x:Name="OverviewCard"
+                    Grid.Row="3"
+                    Grid.Column="0"
+                    Padding="20"
+                    CornerRadius="4"
+                    BorderThickness="1"
+                    VerticalAlignment="Top"
+                    BorderBrush="#E3E3E3"
+                    Background="White">
+
+                <StackPanel Spacing="12">
+
+                    <Grid ColumnSpacing="12">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Spacing="4">
+
+                            <TextBlock Text="Klantenoverzicht"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock
+                                x:Name="CustomerCountTextBlock"
+                                Text="Nog niet geladen"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                        </StackPanel>
+
+                        <Button x:Name="RefreshButton"
+                                Grid.Column="1"
+                                Content="Vernieuwen"
+                                Click="RefreshButton_Click"
+                                VerticalAlignment="Center"/>
+
+                    </Grid>
+
+                    <TextBlock
+                        Text="Selecteer een klant om de gegevens te bekijken."
+                        TextWrapping="Wrap"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                    <ListView x:Name="CustomersListView"
+                              SelectionMode="Single"
+                              MaxHeight="320"
+                              MinHeight="80"
+                              SelectionChanged="CustomersListView_SelectionChanged">
+
+                        <ListView.ItemTemplate>
+
+                            <DataTemplate x:DataType="models:Customer">
+
+                                <StackPanel Spacing="3"
+                                            Margin="0,6">
+
+                                    <TextBlock Text="{x:Bind Name}"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap"/>
+
+                                    <TextBlock Text="{x:Bind Email}"
+                                               TextWrapping="Wrap"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                                    <TextBlock Text="{x:Bind City}"
+                                               FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                                </StackPanel>
+
+                            </DataTemplate>
+
+                        </ListView.ItemTemplate>
+
+                    </ListView>
+
+                    <TextBlock x:Name="EmptyTextBlock"
+                               Text="Geen klanten gevonden."
+                               Visibility="Collapsed"/>
+
+                    <Border Background="#F4F4F4"
+                            CornerRadius="6"
+                            Padding="14">
+
+                        <StackPanel Spacing="8">
+
+                            <TextBlock Text="Klantgegevens"
+                                       FontWeight="SemiBold"/>
+
+                            <TextBlock x:Name="SelectedCustomerTextBlock"
+                                       Text="Nog geen klant geselecteerd."
+                                       TextWrapping="Wrap"
+                                       IsTextSelectionEnabled="True"/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                </StackPanel>
+
+            </Border>
+
+        </Grid>
+
+    </ScrollViewer>
+
+</Page>
