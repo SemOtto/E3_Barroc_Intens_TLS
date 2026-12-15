@@ -1,0 +1,272 @@
+<Page
+    x:Class="BarrocIntensTLS.Views.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedTheme="Light"
+    Background="#F4F4F4">
+
+    <Page.Resources>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#E3E3E3"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style x:Key="StatisticValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style x:Key="DescriptionText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#777777"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+    </Page.Resources>
+
+    <ScrollViewer
+        VerticalScrollBarVisibility="Auto"
+        HorizontalScrollBarVisibility="Auto"
+        VerticalContentAlignment="Top"
+        HorizontalContentAlignment="Stretch">
+
+        <StackPanel Padding="24"
+                    Spacing="16"
+                    MinWidth="900"
+                    VerticalAlignment="Top">
+
+            <Grid>
+
+                <StackPanel Spacing="5">
+
+                    <TextBlock Text="Dashboard"
+                               FontSize="30"
+                               FontWeight="SemiBold"/>
+
+                    <TextBlock Text="Alles wat vandaag aandacht vraagt, op één plek."
+                               Style="{StaticResource DescriptionText}"/>
+
+                    <TextBlock x:Name="AvailableDepartmentText"
+                               FontSize="12"
+                               FontWeight="SemiBold"/>
+
+                </StackPanel>
+
+                <TextBox x:Name="SearchBox"
+                         PlaceholderText="Zoeken in klantgegevens..."
+                         Width="230"
+                         HorizontalAlignment="Right"
+                         VerticalAlignment="Center"
+                         TextChanged="SearchBox_TextChanged"/>
+
+            </Grid>
+
+            <Grid ColumnSpacing="12">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Centrale klantdossiers"
+                                   Style="{StaticResource DescriptionText}"/>
+                        <TextBlock x:Name="CustomerCountText"
+                                   Text="-"
+                                   Style="{StaticResource StatisticValue}"/>
+                        <TextBlock x:Name="CustomerInfoText"
+                                   Style="{StaticResource DescriptionText}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Actieve leasecontracten"
+                                   Style="{StaticResource DescriptionText}"/>
+                        <TextBlock x:Name="ContractCountText"
+                                   Text="-"
+                                   Style="{StaticResource StatisticValue}"/>
+                        <TextBlock x:Name="ContractInfoText"
+                                   Style="{StaticResource DescriptionText}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Openstaande facturen"
+                                   Style="{StaticResource DescriptionText}"/>
+                        <TextBlock x:Name="InvoiceAmountText"
+                                   Text="-"
+                                   Style="{StaticResource StatisticValue}"/>
+                        <TextBlock x:Name="InvoiceInfoText"
+                                   Style="{StaticResource DescriptionText}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="3" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Machines op voorraad"
+                                   Style="{StaticResource DescriptionText}"/>
+                        <TextBlock x:Name="StockCountText"
+                                   Text="-"
+                                   Style="{StaticResource StatisticValue}"/>
+                        <TextBlock x:Name="StockInfoText"
+                                   Style="{StaticResource DescriptionText}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="4" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Onderhoud deze week"
+                                   Style="{StaticResource DescriptionText}"/>
+                        <TextBlock x:Name="MaintenanceCountText"
+                                   Text="-"
+                                   Style="{StaticResource StatisticValue}"/>
+                        <TextBlock x:Name="MaintenanceInfoText"
+                                   Style="{StaticResource DescriptionText}"/>
+                    </StackPanel>
+                </Border>
+
+            </Grid>
+
+            <Grid ColumnSpacing="16">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="64*"/>
+                    <ColumnDefinition Width="36*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Spacing="16">
+
+                    <Border Style="{StaticResource CardStyle}">
+
+                        <StackPanel Spacing="10">
+
+                            <Grid>
+
+                                <TextBlock Text="Actieve klantdossiers"
+                                           VerticalAlignment="Center"
+                                           Style="{StaticResource SectionTitle}"/>
+
+                                <Button x:Name="ShowCustomersButton"
+                                        Content="Alle klanten →"
+                                        HorizontalAlignment="Right"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        FontSize="11"
+                                        Click="ShowCustomersButton_Click"/>
+
+                            </Grid>
+
+                            <Grid Background="#EEEEEE" Padding="8">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="1.7*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="KLANT" FontSize="10"/>
+                                <TextBlock Grid.Column="1" Text="CONTRACT" FontSize="10"/>
+                                <TextBlock Grid.Column="2" Text="FACTURATIE" FontSize="10"/>
+                                <TextBlock Grid.Column="3" Text="VOLGENDE STAP" FontSize="10"/>
+
+                            </Grid>
+
+                            <StackPanel x:Name="CustomerList"/>
+
+                            <TextBlock x:Name="CustomerSummaryText"
+                                       Style="{StaticResource DescriptionText}"/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+
+                        <StackPanel Spacing="14">
+
+                            <TextBlock Text="Aandacht nodig"
+                                       Style="{StaticResource SectionTitle}"/>
+
+                            <StackPanel x:Name="NotificationList"
+                                        Spacing="16"/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Spacing="16">
+
+                    <Border Style="{StaticResource CardStyle}">
+
+                        <StackPanel Spacing="14">
+
+                            <TextBlock Text="Onderhoud vandaag"
+                                       Style="{StaticResource SectionTitle}"/>
+
+                            <StackPanel x:Name="MaintenanceList"
+                                        Spacing="16"/>
+
+                            <TextBlock x:Name="MaintenanceSummaryText"
+                                       Style="{StaticResource DescriptionText}"/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+
+                        <StackPanel Spacing="10">
+
+                            <TextBlock Text="Beschikbare machines"
+                                       Style="{StaticResource SectionTitle}"/>
+
+                            <Grid Background="#EEEEEE" Padding="8">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="MODEL" FontSize="10"/>
+                                <TextBlock Grid.Column="1" Text="BESCHIKBAAR" FontSize="10"/>
+                                <TextBlock Grid.Column="2" Text="VERHUURD" FontSize="10"/>
+
+                            </Grid>
+
+                            <StackPanel x:Name="MachineList"/>
+
+                            <TextBlock x:Name="MachineSummaryText"
+                                       Style="{StaticResource DescriptionText}"/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                </StackPanel>
+
+            </Grid>
+
+        </StackPanel>
+
+    </ScrollViewer>
+
+</Page>

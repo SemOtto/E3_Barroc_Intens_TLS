@@ -1,21 +1,68 @@
-using Microsoft.UI.Xaml.Controls;
 
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+using BarrocIntensTLS.Data;
+using BarrocIntensTLS.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace BarrocIntensTLS
 {
-    /// <summary>
-    /// The main content page displayed inside the application window.
-    /// Add your UI logic, event handlers, and data binding here.
-    /// </summary>
     public sealed partial class MainPage : Page
     {
         public MainPage()
         {
             InitializeComponent();
+        }
 
-            // TODO: Add your initialization logic here.
+        private async void LoginButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            string email = EmailTextBox.Text.Trim();
+            string password = PasswordInput.Password;
+
+            ErrorText.Visibility = Visibility.Collapsed;
+
+            if (string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrWhiteSpace(password))
+            {
+                ShowError("Vul je e-mailadres en wachtwoord in.");
+                return;
+            }
+
+            try
+            {
+                using var db = new AppDbContext();
+
+                var employee = await db.Employees
+                    .Include(e => e.Department)
+                    .FirstOrDefaultAsync(e => e.Email == email);
+
+                if (employee == null ||
+                    employee.IsActive != true ||
+                    string.IsNullOrWhiteSpace(employee.PasswordHash) ||
+                    !BCrypt.Net.BCrypt.Verify(
+                        password,
+                        employee.PasswordHash))
+                {
+                    ShowError("Ongeldig e-mailadres of wachtwoord.");
+                    return;
+                }
+
+                UserSession.CurrentEmployee = employee;
+
+                Frame.Navigate(typeof(MainLayout));
+            }
+            catch
+            {
+                ShowError("Er ging iets mis bij het inloggen. Controleer de databaseverbinding.");
+            }
+        }
+
+        private void ShowError(string message)
+        {
+            ErrorText.Text = message;
+            ErrorText.Visibility = Visibility.Visible;
         }
     }
 }
