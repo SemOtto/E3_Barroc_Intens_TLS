@@ -186,6 +186,12 @@
                 Padding="28,0">
 
                 <TextBlock
+                    x:Name="PageBreadcrumbText"
+                    Text="Werkruimte  /  Dashboard"
+                    Foreground="#777777"
+                    FontSize="13"
+                  VerticalAlignment="Center"/>
+
                     Text="Werkruimte  /  Dashboard"
                     Foreground="#777777"
                     FontSize="13"

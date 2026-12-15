@@ -72,6 +72,7 @@ namespace BarrocIntensTLS
             {
                 case "Dashboard":
                     ContentFrame.Navigate(typeof(DashboardPage));
+                    PageBreadcrumbText.Text = "Werkruimte  /  Dashboard";
                     break;
 
                 case "Sales":
@@ -87,6 +88,8 @@ namespace BarrocIntensTLS
                     break;
 
                 case "Klantenbeheer":
+                    ContentFrame.Navigate(typeof(CustomersPage));
+                    PageBreadcrumbText.Text = "Werkruimte  /  Klantenbeheer";
                     break;
             }
         }
